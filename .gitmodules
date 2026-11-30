@@ -1,0 +1,12 @@
+[submodule "Admin-Frontend"]
+	path = Admin-Frontend
+	url = https://github.com/AI-Quality-Control-bitirme/Admin-Frontend.git
+[submodule "Admin-Backend"]
+	path = Admin-Backend
+	url = https://github.com/AI-Quality-Control-bitirme/Admin-Backend.git
+[submodule "AIP-Service"]
+	path = AIP-Service
+	url = https://github.com/AI-Quality-Control-bitirme/AIP-Service.git
+[submodule "STT-Service"]
+	path = STT-Service
+	url = https://github.com/AI-Quality-Control-bitirme/STT-Service.git

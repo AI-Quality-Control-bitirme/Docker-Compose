@@ -1,0 +1,109 @@
+name: ai-quality-control
+
+# Tek komut: docker compose up --build
+# Arayüz  http://localhost:5173
+# Admin   http://localhost:8001/docs
+# AIP     http://localhost:8000/docs
+# STT     http://localhost:8002/docs
+
+services:
+  admin-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: admin_pass
+      POSTGRES_DB: admin_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - admin_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_user -d admin_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  stt-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stt_user
+      POSTGRES_PASSWORD: stt_pass
+      POSTGRES_DB: stt_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - stt_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stt_user -d stt_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  admin-backend:
+    build:
+      context: .
+      dockerfile: docker/admin-backend/Dockerfile
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8001"
+      DATABASE_URL: postgresql+psycopg://admin_user:admin_pass@admin-db:5432/admin_db
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8001:8001"
+    depends_on:
+      admin-db:
+        condition: service_healthy
+
+  aip-service:
+    build:
+      context: .
+      dockerfile: docker/aip-service/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      LOG_LEVEL: info
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+    ports:
+      - "8000:8000"
+
+  stt-service:
+    build:
+      context: .
+      dockerfile: docker/stt-service/Dockerfile
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8000"
+      DATABASE_URL: postgresql+psycopg://stt_user:stt_pass@stt-db:5432/stt_db
+      STT_PROVIDER: ${STT_PROVIDER:-local}
+      LOCAL_WHISPER_MODEL: ${LOCAL_WHISPER_MODEL:-tiny}
+      LOCAL_WHISPER_DEVICE: cpu
+      LOCAL_WHISPER_COMPUTE_TYPE: int8
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      UPLOAD_DIR: /data/uploads
+    ports:
+      - "8002:8000"
+    volumes:
+      - stt_uploads:/data/uploads
+      - stt_whisper_cache:/root/.cache/huggingface
+    depends_on:
+      stt-db:
+        condition: service_healthy
+
+  admin-frontend:
+    build:
+      context: .
+      dockerfile: docker/admin-frontend/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - admin-backend
+
+volumes:
+  admin_db_data:
+  stt_db_data:
+  stt_uploads:
+  stt_whisper_cache:
