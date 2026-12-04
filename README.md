@@ -10,6 +10,8 @@ docker compose up --build
 
 Depo alt modülsüz klonlandıysa önce `git submodule update --init --recursive` çalıştırın.
 
+Windows'ta `.gitattributes` eklenmeden önce klonlanmış bir kopyada `admin-backend` ve `stt-service` `exec /entrypoint.sh: no such file or directory` hatasıyla kapanır: Git betikleri CRLF satır sonuyla çıkarmıştır. Depoyu yeniden klonlayıp `docker compose up --build` çalıştırın.
+
 | Servis | Adres |
 | --- | --- |
 | Admin Frontend | http://localhost:5173 |
