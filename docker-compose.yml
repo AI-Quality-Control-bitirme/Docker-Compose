@@ -48,8 +48,9 @@ services:
       HOST: 0.0.0.0
       PORT: "8001"
       DATABASE_URL: postgresql+psycopg://admin_user:admin_pass@admin-db:5432/admin_db
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       STT_SERVICE_URL: http://stt-service:8000
+      AIP_SERVICE_URL: http://aip-service:8000
     ports:
       - "8001:8001"
     depends_on:
@@ -69,6 +70,10 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-fake}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+      MOCK_HOTEL_URL: ${MOCK_HOTEL_URL:-http://host.docker.internal:8003}
+      HOTEL_COMPANY_NAME: ${HOTEL_COMPANY_NAME:-Adempira İstanbul / Kaz Dağları}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8000:8000"
 
@@ -86,6 +91,9 @@ services:
       LOCAL_WHISPER_DEVICE: cpu
       LOCAL_WHISPER_COMPUTE_TYPE: int8
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      SCRIBE_MODEL: ${SCRIBE_MODEL:-scribe_v3}
+      SCRIBE_ZERO_RETENTION: ${SCRIBE_ZERO_RETENTION:-false}
       UPLOAD_DIR: /data/uploads
     ports:
       - "8002:8000"
