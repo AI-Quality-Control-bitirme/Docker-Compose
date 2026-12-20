@@ -6,6 +6,8 @@ COPY Admin-Frontend/package.json Admin-Frontend/package-lock.json ./
 RUN npm ci
 
 COPY Admin-Frontend/ .
+ARG VITE_SCORECARD_SOURCE=api
+ENV VITE_SCORECARD_SOURCE=$VITE_SCORECARD_SOURCE
 RUN npm run build
 
 FROM nginx:1.27-alpine
