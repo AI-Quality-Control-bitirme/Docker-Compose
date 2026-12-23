@@ -40,6 +40,8 @@ services:
       retries: 10
 
   admin-backend:
+    volumes:
+      - stt_uploads:/recordings:ro
     build:
       context: .
       dockerfile: docker/admin-backend/Dockerfile
@@ -50,6 +52,7 @@ services:
       DATABASE_URL: postgresql+psycopg://admin_user:admin_pass@admin-db:5432/admin_db
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       STT_SERVICE_URL: http://stt-service:8000
+      RECORDING_DIR: /recordings
       AIP_SERVICE_URL: http://aip-service:8000
     ports:
       - "8001:8001"
