@@ -3,8 +3,9 @@ name: ai-quality-control
 # Tek komut: docker compose up --build
 # Arayüz  http://localhost:5173
 # Admin   http://localhost:8001/docs
-# AIP     http://localhost:8000/docs
-# STT     http://localhost:8002/docs
+# AIP     yalnızca iç ağda (aip-service:8000)
+# STT     yalnızca iç ağda (stt-service:8000)
+# Mock    http://localhost:8003/docs (mock acente/otel API'si, salt okunur)
 
 services:
   admin-db:
@@ -51,8 +52,15 @@ services:
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       STT_SERVICE_URL: http://stt-service:8000
       AIP_SERVICE_URL: http://aip-service:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
     ports:
       - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
     depends_on:
       admin-db:
         condition: service_healthy
@@ -70,12 +78,30 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-fake}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
-      MOCK_HOTEL_URL: ${MOCK_HOTEL_URL:-http://host.docker.internal:8003}
-      HOTEL_COMPANY_NAME: ${HOTEL_COMPANY_NAME:-Adempira İstanbul / Kaz Dağları}
+      ADMIN_SERVICE_URL: http://admin-backend:8001
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      OTA_PRIVATE_HOSTS: ${OTA_PRIVATE_HOSTS:-mock-hotel-api:8003,host.docker.internal:8003}
+      OTA_TIMEOUT_S: ${OTA_TIMEOUT_S:-10}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # Bilgisayara port açılmaz: değerlendirmeyi yalnızca Admin Backend başlatır (SCRUM-113).
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      mock-hotel-api:
+        condition: service_healthy
+
+  # Mock acente/otel API'si: salt okunur, veritabanı yok. Health check kendi imajındadır.
+  mock-hotel-api:
+    build: ./Mock-Hotel-API
     ports:
-      - "8000:8000"
+      - "8003:8003"
 
   stt-service:
     build:
@@ -95,8 +121,15 @@ services:
       SCRIBE_MODEL: ${SCRIBE_MODEL:-scribe_v3}
       SCRIBE_ZERO_RETENTION: ${SCRIBE_ZERO_RETENTION:-false}
       UPLOAD_DIR: /data/uploads
-    ports:
-      - "8002:8000"
+    # Bilgisayara port açılmaz: ses ve transkriptlere yalnızca Admin Backend erişir (SCRUM-104).
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
     volumes:
       - stt_uploads:/data/uploads
       - stt_whisper_cache:/root/.cache/huggingface
@@ -108,10 +141,20 @@ services:
     build:
       context: .
       dockerfile: docker/admin-frontend/Dockerfile
+      args:
+        # Tarayıcının Admin Backend'e eriştiği adres. İmaja derleme sırasında yazılır.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8001}
+        VITE_SCORECARD_SOURCE: api
     ports:
       - "5173:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     depends_on:
-      - admin-backend
+      admin-backend:
+        condition: service_healthy
 
 volumes:
   admin_db_data:

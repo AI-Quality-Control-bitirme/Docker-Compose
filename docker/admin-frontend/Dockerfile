@@ -6,6 +6,8 @@ COPY Admin-Frontend/package.json Admin-Frontend/package-lock.json ./
 RUN npm ci
 
 COPY Admin-Frontend/ .
+ARG VITE_API_BASE_URL=http://localhost:8001
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ARG VITE_SCORECARD_SOURCE=api
 ENV VITE_SCORECARD_SOURCE=$VITE_SCORECARD_SOURCE
 RUN npm run build
