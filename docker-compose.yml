@@ -97,7 +97,7 @@ services:
       LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
       ADMIN_SERVICE_URL: http://admin-backend:8001
       SERVICE_TOKEN: ${SERVICE_TOKEN:-}
-      OTA_PRIVATE_HOSTS: ${OTA_PRIVATE_HOSTS:-mock-hotel-api:8003,host.docker.internal:8003}
+      OTA_PRIVATE_HOSTS: ${OTA_PRIVATE_HOSTS:-mock-ota-api:8003,host.docker.internal:8003}
       OTA_TIMEOUT_S: ${OTA_TIMEOUT_S:-10}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -111,12 +111,12 @@ services:
       retries: 5
       start_period: 30s
     depends_on:
-      mock-hotel-api:
+      mock-ota-api:
         condition: service_healthy
 
   # Mock acente/otel API'si: salt okunur, veritabanı yok. Health check kendi imajındadır.
-  mock-hotel-api:
-    build: ./Mock-Hotel-API
+  mock-ota-api:
+    build: ./Mock-OTA-API
     ports:
       - "8003:8003"
 

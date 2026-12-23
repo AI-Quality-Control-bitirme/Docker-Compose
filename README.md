@@ -21,14 +21,14 @@ Windows'ta `.gitattributes` eklenmeden önce klonlanmış bir kopyada `admin-bac
 | Admin Backend | http://localhost:8001/docs |
 | AIP Service | Dışarıya açık değil |
 | STT Service | Dışarıya açık değil |
-| Mock Hotel API | http://localhost:8003/docs |
+| Mock OTA API | http://localhost:8003/docs |
 | Mailpit (yerel e-posta kutusu) | http://localhost:8025 |
 | Admin PostgreSQL | localhost:5433 |
 | STT PostgreSQL | localhost:5434 |
 
 AIP ve STT yalnızca konteynerlerin iç ağındadır: `aip-service:8000` ve `stt-service:8000`. AIP, `SERVICE_TOKEN` taşımayan istekleri, STT ise `STT_ADMIN_API_KEY` taşımayan istekleri reddeder; `/health` ikisinde de açıktır. Health check tanımlı servislerin durumu `docker compose ps` çıktısında `healthy` olarak görünür.
 
-Mock Hotel API salt okunurdur ve veritabanı yoktur. Konteynerler ona `mock-hotel-api:8003` adresinden erişir. Tek servisi yenilemek için: `docker compose up --build mock-hotel-api`.
+Mock OTA API salt okunurdur ve veritabanı yoktur. Konteynerler ona `mock-ota-api:8003` adresinden erişir. Tek servisi yenilemek için: `docker compose up --build mock-ota-api`.
 
 Durdurmak için `docker compose down`. Veritabanı volume'larını da silmek için `docker compose down -v`.
 
@@ -40,14 +40,14 @@ Ajan prompt'ları, rubric, kurallar ve toollar Admin veritabanındadır; AIP bun
 
 | Tool | Adres |
 | --- | --- |
-| Ürün bilgisi | `http://mock-hotel-api:8003/v1/products/{product_id}` |
-| Müsaitlik ve fiyat | `http://mock-hotel-api:8003/v1/products/{product_id}/availability` |
-| Otel bilgisi | `http://mock-hotel-api:8003/v1/hotels/{hotel_id}` |
-| Prosedür adımları | `http://mock-hotel-api:8003/v1/procedures/{call_type}` |
+| Ürün bilgisi | `http://mock-ota-api:8003/v1/products/{product_id}` |
+| Müsaitlik ve fiyat | `http://mock-ota-api:8003/v1/products/{product_id}/availability` |
+| Otel bilgisi | `http://mock-ota-api:8003/v1/hotels/{hotel_id}` |
+| Prosedür adımları | `http://mock-ota-api:8003/v1/procedures/{call_type}` |
 
-AIP iç ağdaki adreslere istek atmaz; yalnızca `OTA_PRIVATE_HOSTS` içindekilere izin verir (varsayılan `mock-hotel-api:8003` ve `host.docker.internal:8003`).
+AIP iç ağdaki adreslere istek atmaz; yalnızca `OTA_PRIVATE_HOSTS` içindekilere izin verir (varsayılan `mock-ota-api:8003` ve `host.docker.internal:8003`).
 
-Eski `.env` dosyalarındaki `MOCK_HOTEL_URL` ve `HOTEL_COMPANY_NAME` artık okunmaz.
+Eski `.env` dosyalarındaki kullanılmayan acente API anahtarları artık okunmaz.
 
 ## Ücretli sağlayıcılar
 
