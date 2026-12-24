@@ -15,7 +15,7 @@ services:
       POSTGRES_PASSWORD: admin_pass
       POSTGRES_DB: admin_db
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - admin_db_data:/var/lib/postgresql/data
     healthcheck:
@@ -31,7 +31,7 @@ services:
       POSTGRES_PASSWORD: stt_pass
       POSTGRES_DB: stt_db
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - stt_db_data:/var/lib/postgresql/data
     healthcheck:
@@ -60,6 +60,8 @@ services:
       STT_ADMIN_API_KEY: ${STT_ADMIN_API_KEY:-stt-admin-development-key-change-me-in-production}
       RECORDING_DIR: /recordings
       AIP_SERVICE_URL: http://aip-service:8000
+      # Bir değerlendirmenin tamamı için beklenecek saniye.
+      AIP_TIMEOUT_SECONDS: ${AIP_TIMEOUT_SECONDS:-300}
       SERVICE_TOKEN: ${SERVICE_TOKEN:-}
       PANEL_URL: http://localhost:5173
       SMTP_HOST: mailpit
@@ -95,6 +97,8 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-fake}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+      LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-60}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-1}
       ADMIN_SERVICE_URL: http://admin-backend:8001
       SERVICE_TOKEN: ${SERVICE_TOKEN:-}
       OTA_PRIVATE_HOSTS: ${OTA_PRIVATE_HOSTS:-mock-ota-api:8003,host.docker.internal:8003}
