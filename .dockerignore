@@ -7,3 +7,6 @@
 **/dist
 **/*.pyc
 **/.env
+Mock-OTA-API/recordings/
+
+.qa-local/

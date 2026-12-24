@@ -5,7 +5,7 @@ name: ai-quality-control
 # Admin   http://localhost:8001/docs
 # AIP     yalnızca iç ağda (aip-service:8000)
 # STT     yalnızca iç ağda (stt-service:8000)
-# Mock    http://localhost:8003/docs (mock acente/otel API'si, salt okunur)
+# Mock    http://localhost:8003 (ürün listesi, ürün düzenleme, ses kaydı yükleme)
 
 services:
   admin-db:
@@ -114,11 +114,25 @@ services:
       mock-ota-api:
         condition: service_healthy
 
-  # Mock acente/otel API'si: salt okunur, veritabanı yok. Health check kendi imajındadır.
+  # Mock acente konsolu: ürün kataloğu ve ses kaydı yükleme. Health check kendi imajındadır.
   mock-ota-api:
     build: ./Mock-OTA-API
+    environment:
+      DATABASE_PATH: /data/ota.sqlite3
+      CATALOG_PATH: /data/catalog.json
+      ADMIN_SERVICE_URL: http://admin-backend:8001
     ports:
-      - "8003:8003"
+      - "127.0.0.1:8003:8003"
+    volumes:
+      - mock_ota_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      admin-backend:
+        condition: service_healthy
 
   stt-service:
     build:
@@ -178,3 +192,4 @@ volumes:
   stt_db_data:
   stt_uploads:
   stt_whisper_cache:
+  mock_ota_data:

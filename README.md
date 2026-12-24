@@ -21,14 +21,18 @@ Windows'ta `.gitattributes` eklenmeden önce klonlanmış bir kopyada `admin-bac
 | Admin Backend | http://localhost:8001/docs |
 | AIP Service | Dışarıya açık değil |
 | STT Service | Dışarıya açık değil |
-| Mock OTA API | http://localhost:8003/docs |
+| Mock OTA API | http://localhost:8003 |
 | Mailpit (yerel e-posta kutusu) | http://localhost:8025 |
 | Admin PostgreSQL | localhost:5433 |
 | STT PostgreSQL | localhost:5434 |
 
 AIP ve STT yalnızca konteynerlerin iç ağındadır: `aip-service:8000` ve `stt-service:8000`. AIP, `SERVICE_TOKEN` taşımayan istekleri, STT ise `STT_ADMIN_API_KEY` taşımayan istekleri reddeder; `/health` ikisinde de açıktır. Health check tanımlı servislerin durumu `docker compose ps` çıktısında `healthy` olarak görünür.
 
-Mock OTA API salt okunurdur ve veritabanı yoktur. Konteynerler ona `mock-ota-api:8003` adresinden erişir. Tek servisi yenilemek için: `docker compose up --build mock-ota-api`.
+[Mock OTA konsolunda](http://localhost:8003) Ürünler bölümünden yeni ürün ekleyin. ID otomatik atanır. İlk üç ürün Adempira İstanbul (1001), Kaz Dağları (1002) ve Hattuşa Termal (1003). Fiyat ve oda sayısı yalnızca takvimde girilir. Yeni ürünler takvim açılana kadar satışa kapalıdır. Ödeme koşulları ürün bazında tutulur.
+
+Katalog Docker içindeki `/data/ota.sqlite3` dosyasında, `mock_ota_data` volume’unda saklanır. Eski `catalog.json` ilk açılışta içe aktarılır. Yönetim uçları yerel test için oturumsuz çalışır. 8003 yalnızca yerel makineye açılır. Çağrı yüklemek için şirket hesabı gerekir.
+
+AIP’nin `get_availability` aracı ve paneldeki `/quote` aynı hesaplayıcıyı kullanır. Görüşmede yıl söylenmiyorsa yükleme sırasında gerçek görüşme tarihini girin. Var olan kayıtlarda tarih kendiliğinden doldurulmaz.
 
 Durdurmak için `docker compose down`. Veritabanı volume'larını da silmek için `docker compose down -v`.
 
