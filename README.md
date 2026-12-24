@@ -36,6 +36,21 @@ AIP’nin `get_availability` aracı ve paneldeki `/quote` aynı hesaplayıcıyı
 
 Durdurmak için `docker compose down`. Veritabanı volume'larını da silmek için `docker compose down -v`.
 
+## Güncel kodu çalıştırmak
+
+Bu depo her servisin birlikte test edilmiş bir sürümünü (pin) tutar. Servislerin `main` dalındaki son kodu çalıştırmak için pin PR'ı açmaya gerek yoktur:
+
+```sh
+git pull
+git submodule update --init --remote
+docker compose up --build -d
+```
+
+- `git status` servisleri değişmiş gösterir; bunları commit'e eklemeyin.
+- Bir servis klasöründe kendi dalınızda çalışıyorsanız komut klasörü `main`'e geçirir. Commit'leriniz dalda kalır.
+- Test edilmiş sürümlere dönmek için: `git submodule update --init`
+- Pin'ler sprint sonunda ve demodan önce, bütün servisler birlikte denendikten sonra güncellenir.
+
 ## Değerlendirme ayarları
 
 Ajan prompt'ları, rubric, kurallar ve toollar Admin veritabanındadır; AIP bunları her değerlendirmede Admin Backend'den okur. Bunun için `.env` dosyasında `SERVICE_TOKEN` (en az 32 karakter) gerekir. Token yoksa servisler açılır ama değerlendirme `503` ile başarısız olur.
